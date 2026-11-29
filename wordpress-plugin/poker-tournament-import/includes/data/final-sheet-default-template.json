@@ -1,0 +1,132 @@
+{
+ "header": [
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Plats",
+   "Spelare",
+   "Turneringar",
+   "Poäng",
+   "Startstack",
+   "Kommer",
+   "Delsumma marker",
+   "Justerad startstack",
+   "Last longer?",
+   "Cost",
+   "",
+   ""
+  ]
+ ],
+ "row": [
+  "@rank",
+  "@name",
+  "@tournaments",
+  "@points",
+  "=(ROUND(((D3/$D$5)*($E$8*$F$4)),-2)+ROUND((C3/$E$9)*$E$8,-2))*F3",
+  "@attending",
+  "=IF(F3,E3+$E$4,0)",
+  "=IF(F3,ROUND(G3*($H$4/$G$4),-2),0)",
+  "@last_longer",
+  "=IF(I3,ROUND((D3/$D$4)*$J$4,-2),0)",
+  "",
+  ""
+ ],
+ "footer": [
+  [
+   "",
+   "",
+   "",
+   "=SUM(D3:D3)",
+   "=BASE_CHIPS",
+   "=SUM(F3:F3)",
+   "=SUM(G3:G3)",
+   "=(26*25000)",
+   "Prispool om alla LL",
+   "3000",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "Total points awarded",
+   "=SUM(D3:D3)",
+   "",
+   "",
+   "",
+   "=SUM(H3:H3)",
+   "",
+   "=SUM(J3:J3)",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "Chips in play:",
+   "=SUM(E3:E3)",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "Extramarker per spelad turnering:",
+   "=ROUND(25000/$E$9,-2)",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "Markerfaktor:",
+   "25000",
+   "",
+   "",
+   "",
+   "Last Longer 1:a",
+   "=ROUND(J5*0.6,-2)",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "Antal turneringar:",
+   "=SEASON_TOURNAMENTS",
+   "=SUM(F3:F3)",
+   "",
+   "",
+   "Last Longer 2:a",
+   "=ROUND(J5*0.4,-2)",
+   "",
+   ""
+  ]
+ ]
+}

@@ -630,6 +630,10 @@ class Poker_Tournament_Import {
         require_once POKER_TOURNAMENT_IMPORT_PLUGIN_DIR . 'includes/class-series-standings.php';
         require_once POKER_TOURNAMENT_IMPORT_PLUGIN_DIR . 'includes/class-statistics-engine.php';
 
+        // Final Chip Sheet (admin formulas, member attendance, RTEC sync).
+        require_once POKER_TOURNAMENT_IMPORT_PLUGIN_DIR . 'includes/class-final-sheet.php';
+        TDWP_Final_Sheet::get_instance();
+
         // Active Formula Manager - handles formula selection for tournaments and seasons
         new Poker_Active_Formula_Manager();
 
@@ -1014,6 +1018,7 @@ class Poker_Tournament_Import {
      * Plugin deactivation
      */
     public function deactivate() {
+        wp_clear_scheduled_hook('tdwp_final_sheet_rtec_sync');
         // Flush rewrite rules
         flush_rewrite_rules();
     }
