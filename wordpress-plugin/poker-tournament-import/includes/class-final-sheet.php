@@ -879,6 +879,7 @@ class TDWP_Final_Sheet {
 						'seasons' => array_map( function ( $p ) { return array( 'id' => $p->ID, 'title' => $p->post_title ); }, $seasons ),
 						'events'  => array_map( function ( $p ) { return array( 'id' => $p->ID, 'title' => $p->post_title ); }, $events ),
 						'players' => $this->all_players(),
+						'defaultTemplate' => self::default_template(),
 						'users'   => array_map(
 							function ( $u ) {
 								return array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'player_uuid' => (string) get_user_meta( $u->ID, self::USER_META, true ), 'manual' => (bool) get_user_meta( $u->ID, self::USER_MANUAL, true ) );

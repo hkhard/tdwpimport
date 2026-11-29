@@ -236,7 +236,12 @@
 			btn('+ Header row', function () { insertRow('header'); }),
 			btn('+ Footer row', function () { insertRow('footer'); }),
 			btn('+ Column', function () { rowsOf(state.template).forEach(function (rr) { while (rr.cells.length < w + 1) { rr.cells.push(''); } }); }),
-			btn('− Last column', function () { rowsOf(state.template).forEach(function (rr) { rr.cells.length = Math.min(rr.cells.length, w - 1); }); })
+			btn('− Last column', function () { rowsOf(state.template).forEach(function (rr) { rr.cells.length = Math.min(rr.cells.length, w - 1); }); }),
+			btn('Reset to default template', function () {
+				if (data.defaultTemplate && window.confirm('Replace this template with the latest default (incl. Last Longer payouts)? Your formula edits are lost.')) {
+					state.template = clone(data.defaultTemplate);
+				}
+			})
 		]));
 		wrap.appendChild(el('p', { class: 'description', text: 'The ↻ row is repeated for every player in the season. Write formulas for that row as if it were the only one (like the first row in Excel): relative references move down per player, and SUM ranges over the ↻ row cover all players. Data tokens: @rank @name @tournaments @points @attending @last_longer.' }));
 		return wrap;
