@@ -52,7 +52,7 @@
    "=BASE_CHIPS",
    "=SUM(F3:F3)",
    "=SUM(G3:G3)",
-   "=(26*25000)",
+   "=F4*$E$8",
    "Prispool om alla LL",
    "3000",
    "",
