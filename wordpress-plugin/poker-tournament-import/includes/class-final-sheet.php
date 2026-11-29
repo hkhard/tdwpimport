@@ -138,6 +138,8 @@ class TDWP_Final_Sheet {
 	public static function default_settings() {
 		return array(
 			'base_chips'          => 5000,
+			'chip_factor'         => 25000,
+			'season_tournaments'  => 0,
 			'tournament_cost'     => 0,
 			'll_cost'             => 200,
 			'prize_pool'          => 0,
@@ -163,6 +165,8 @@ class TDWP_Final_Sheet {
 		$out   = self::default_settings();
 		$out['base_chips']          = isset( $input['base_chips'] ) ? max( 0, (int) $input['base_chips'] ) : $out['base_chips'];
 		$out['tournament_cost']     = isset( $input['tournament_cost'] ) ? max( 0, (int) $input['tournament_cost'] ) : $out['tournament_cost'];
+		$out['chip_factor']         = isset( $input['chip_factor'] ) ? max( 1, (int) $input['chip_factor'] ) : $out['chip_factor'];
+		$out['season_tournaments']  = isset( $input['season_tournaments'] ) ? max( 0, (int) $input['season_tournaments'] ) : 0;
 		$out['ll_cost']             = isset( $input['ll_cost'] ) ? (int) $input['ll_cost'] : $out['ll_cost'];
 		$out['guest_view']          = ! empty( $input['guest_view'] );
 		$out['last_longer_enabled'] = ! empty( $input['last_longer_enabled'] );
@@ -725,7 +729,8 @@ class TDWP_Final_Sheet {
 				'TOURNAMENT_COST'    => (int) $sheet['settings']['tournament_cost'],
 				'LL_COST'            => (int) $sheet['settings']['ll_cost'],
 				'PRIZE_POOL'         => (int) $sheet['settings']['prize_pool'],
-				'SEASON_TOURNAMENTS' => $this->season_tournament_count( $sheet['season_id'] ),
+				'CHIP_FACTOR'        => (int) $sheet['settings']['chip_factor'],
+				'SEASON_TOURNAMENTS' => (int) $sheet['settings']['season_tournaments'] > 0 ? (int) $sheet['settings']['season_tournaments'] : $this->season_tournament_count( $sheet['season_id'] ),
 				'PLAYER_COUNT'       => count( $players ),
 				'ATTENDING_COUNT'    => $attending,
 			),

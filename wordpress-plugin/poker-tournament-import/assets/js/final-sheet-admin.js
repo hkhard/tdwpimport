@@ -104,6 +104,13 @@
 		var base = el('input', { type: 'number', min: '0', step: '100', value: String(s.base_chips) });
 		base.addEventListener('input', function () { s.base_chips = parseInt(base.value, 10) || 0; p.names.BASE_CHIPS = s.base_chips; markDirty(); });
 
+		var factor = el('input', { type: 'number', min: '1', step: '1000', value: String(s.chip_factor || 25000) });
+		factor.addEventListener('input', function () { s.chip_factor = Math.max(1, parseInt(factor.value, 10) || 1); p.names.CHIP_FACTOR = s.chip_factor; markDirty(); });
+
+		var tcount = el('input', { type: 'number', min: '0', step: '1', value: String(s.season_tournaments || 0) });
+		var autoCount = p.names.SEASON_TOURNAMENTS;
+		tcount.addEventListener('input', function () { s.season_tournaments = Math.max(0, parseInt(tcount.value, 10) || 0); p.names.SEASON_TOURNAMENTS = s.season_tournaments || autoCount; markDirty(); });
+
 		var fee = el('input', { type: 'number', min: '0', step: '10', value: String(s.tournament_cost || 0) });
 		fee.addEventListener('input', function () { s.tournament_cost = Math.max(0, parseInt(fee.value, 10) || 0); p.names.TOURNAMENT_COST = s.tournament_cost; markDirty(); });
 
@@ -143,6 +150,8 @@
 		box.appendChild(field('Title', title));
 		box.appendChild(field('Season (shown as heading)', season));
 		box.appendChild(field('Base chip count', base, 'Use BASE_CHIPS in formulas'));
+		box.appendChild(field('Chip factor (Markerfaktor)', factor, 'Average target stack per player. CHIP_FACTOR'));
+		box.appendChild(field('Tournaments in season', tcount, '0 = count automatically. SEASON_TOURNAMENTS'));
 		box.appendChild(field('Tournament cost (kr)', fee, '0 allowed. TOURNAMENT_COST in formulas'));
 		box.appendChild(field('Last Longer cost (kr)', ll, 'Must be over 0. LL_COST in formulas'));
 		box.appendChild(field('Total prize pool (kr)', prize, 'Over 0 adds a payout footer. PRIZE_POOL in formulas'));
@@ -166,7 +175,7 @@
 		var bindSel = el('select', { class: 'tdwp-fs-bind' });
 		bindSel.appendChild(option('', 'Insert…'));
 		E.BINDINGS.forEach(function (b) { bindSel.appendChild(option('@' + b, '@' + b + ' (player data)')); });
-		['BASE_CHIPS', 'TOURNAMENT_COST', 'LL_COST', 'SEASON_TOURNAMENTS', 'PLAYER_COUNT', 'ATTENDING_COUNT'].forEach(function (n) { bindSel.appendChild(option(n, n + ' (value)')); });
+		['BASE_CHIPS', 'CHIP_FACTOR', 'TOURNAMENT_COST', 'LL_COST', 'PRIZE_POOL', 'SEASON_TOURNAMENTS', 'PLAYER_COUNT', 'ATTENDING_COUNT'].forEach(function (n) { bindSel.appendChild(option(n, n + ' (value)')); });
 		bindSel.addEventListener('change', function () {
 			if (!state.sel || !bindSel.value) { return; }
 			var v = bindSel.value.charAt(0) === '@' ? bindSel.value : (bar.value.charAt(0) === '=' ? bar.value + bindSel.value : '=' + bindSel.value);
