@@ -277,7 +277,43 @@
 		return values;
 	}
 
+	var DEFAULT_TIERS = '1: 50/30/20\n13: 40/27/20/13\n16: 35/25/18/13/9\n21: 30/22/17/13/10/8';
+
+	/**
+	 * Parse payout tiers, one per line: "from: p1/p2/p3" (percent per place).
+	 */
+	function parseTiers(text) {
+		var tiers = [];
+		String(text || DEFAULT_TIERS).split(/[\n;]+/).forEach(function (line) {
+			var m = line.match(/^\s*(\d+)\s*[:=]\s*([\d.,\/\s]+)$/);
+			if (!m) { return; }
+			var pcts = m[2].split('/').map(function (x) { return parseFloat(x.replace(',', '.')); }).filter(function (x) { return x > 0; });
+			if (pcts.length) { tiers.push({ from: parseInt(m[1], 10), pcts: pcts }); }
+		});
+		return tiers.sort(function (a, b) { return a.from - b.from; });
+	}
+
+	/**
+	 * Split a pool by the tier matching the number of entrants. Amounts are
+	 * rounded to 10; the rounding difference goes to 1st place so the sum is exact.
+	 */
+	function splitPool(pool, entrants, tiers) {
+		pool = Number(pool) || 0;
+		if (pool <= 0 || entrants <= 0) { return []; }
+		var tier = null;
+		(tiers || parseTiers(DEFAULT_TIERS)).forEach(function (t) { if (entrants >= t.from) { tier = t; } });
+		if (!tier) { return []; }
+		var pcts = tier.pcts.slice(0, Math.max(1, entrants));
+		var total = pcts.reduce(function (a, b) { return a + b; }, 0);
+		var amounts = pcts.map(function (p) { return Math.round(pool * p / total / 10) * 10; });
+		amounts[0] += pool - amounts.reduce(function (a, b) { return a + b; }, 0);
+		return amounts;
+	}
+
 	return {
+		parseTiers: parseTiers,
+		splitPool: splitPool,
+		DEFAULT_TIERS: DEFAULT_TIERS,
 		BINDINGS: BINDINGS,
 		colToIndex: colToIndex,
 		indexToCol: indexToCol,

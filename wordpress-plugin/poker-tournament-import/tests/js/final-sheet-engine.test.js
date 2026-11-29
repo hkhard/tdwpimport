@@ -74,3 +74,16 @@ test('@tokens work inside formulas, with or without a leading =', () => {
 	assert.deepStrictEqual(v[1].slice(1), [0, 2, 'B!']);
 	assert.strictEqual(v[2][0], 200);
 });
+
+test('prize pool split follows the entrant tiers and sums exactly', () => {
+	const tiers = E.parseTiers(E.DEFAULT_TIERS);
+	assert.deepStrictEqual(E.splitPool(10000, 12, tiers), [5000, 3000, 2000]);
+	assert.deepStrictEqual(E.splitPool(10000, 13, tiers), [4000, 2700, 2000, 1300]);
+	assert.deepStrictEqual(E.splitPool(10000, 16, tiers).length, 5);
+	assert.deepStrictEqual(E.splitPool(10000, 25, tiers).length, 6);
+	const odd = E.splitPool(3330, 14, tiers);
+	assert.strictEqual(odd.reduce((a, b) => a + b, 0), 3330);
+	assert.deepStrictEqual(E.splitPool(1000, 2, tiers), [620, 380], 'fewer entrants than places: renormalized');
+	assert.deepStrictEqual(E.splitPool(0, 10, tiers), []);
+	assert.deepStrictEqual(E.parseTiers('13: 40/27/20/13\njunk\n1: 50/30/20').map(t => t.from), [1, 13]);
+});

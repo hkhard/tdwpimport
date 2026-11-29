@@ -122,4 +122,11 @@ class FinalSheetTest extends TestCase {
 		$this->assertSame( 0, $s['tournament_cost'] );
 		$this->assertSame( 0, $s['ll_cost'], 'Kept as-is so save can reject it' );
 	}
+
+	public function test_tiers_sanitizer() {
+		$this->assertSame( "1: 50/30/20\n13: 40/27/20/13", TDWP_Final_Sheet::sanitize_tiers( " 1 : 50 / 30 / 20 \n<script>\n13: 40/27/20/13" ) );
+		$this->assertStringStartsWith( '1: 50/30/20', TDWP_Final_Sheet::sanitize_tiers( 'garbage' ) );
+		$s = TDWP_Final_Sheet::sanitize_settings( array( 'prize_pool' => '-5' ) );
+		$this->assertSame( 0, $s['prize_pool'] );
+	}
 }

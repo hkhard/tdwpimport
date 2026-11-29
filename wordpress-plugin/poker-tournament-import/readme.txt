@@ -3,7 +3,7 @@ Contributors: hanshard
 Tags: poker, tournament, import, results, bulk-import
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 3.10.3
+Stable tag: 3.11.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -77,6 +77,9 @@ Use the following shortcodes:
 6. **NEW: Interactive leaderboard with sorting**
 
 == Changelog ==
+
+= 3.11.0 - November 29, 2026 =
+* Final Chip Sheet: Total prize pool field and editable payout split by number of entrants. Prize pool and Last Longer payouts are added automatically as footer rows.
 
 = 3.10.3 - November 29, 2026 =
 * Final Chip Sheet: player data tokens (@last_longer, @points, ...) can be used inside formulas, e.g. =@last_longer*LL_COST.

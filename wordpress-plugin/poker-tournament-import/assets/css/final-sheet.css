@@ -40,3 +40,6 @@
 .tdwp-fs-import-row { display: flex; gap: 1em; flex-wrap: wrap; margin-bottom: .5em; }
 .tdwp-fs-import-row .tdwp-fs-field:last-child { flex: 1; }
 .tdwp-fs-preview { background: #fff; border: 1px solid var(--fs-line); padding: 1em; }
+.tdwp-fs-table tr.tdwp-fs-prize td { background: #f0f6fc; }
+.tdwp-fs-table tr.tdwp-fs-prize-title td { font-weight: 600; border-top: 2px solid var(--fs-accent); }
+.tdwp-fs-tiers { font-family: monospace; }

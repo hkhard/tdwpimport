@@ -140,6 +140,8 @@ class TDWP_Final_Sheet {
 			'base_chips'          => 5000,
 			'tournament_cost'     => 0,
 			'll_cost'             => 200,
+			'prize_pool'          => 0,
+			'payout_tiers'        => "1: 50/30/20\n13: 40/27/20/13\n16: 35/25/18/13/9\n21: 30/22/17/13/10/8",
 			'guest_view'          => false,
 			'last_longer_enabled' => false,
 			'hidden_columns'      => array(),
@@ -165,9 +167,27 @@ class TDWP_Final_Sheet {
 		$out['guest_view']          = ! empty( $input['guest_view'] );
 		$out['last_longer_enabled'] = ! empty( $input['last_longer_enabled'] );
 		$out['rtec_event_id']       = isset( $input['rtec_event_id'] ) ? absint( $input['rtec_event_id'] ) : 0;
+		$out['prize_pool']          = isset( $input['prize_pool'] ) ? max( 0, (int) $input['prize_pool'] ) : 0;
+		if ( isset( $input['payout_tiers'] ) ) {
+			$out['payout_tiers'] = self::sanitize_tiers( (string) $input['payout_tiers'] );
+		}
 		$hidden                     = isset( $input['hidden_columns'] ) && is_array( $input['hidden_columns'] ) ? $input['hidden_columns'] : array();
 		$out['hidden_columns']      = array_values( array_unique( array_map( 'absint', $hidden ) ) );
 		return $out;
+	}
+
+	/**
+	 * Keep only valid tier lines ("from: p1/p2/..."); fall back to the default.
+	 */
+	public static function sanitize_tiers( $text ) {
+		$lines = array();
+		foreach ( preg_split( '/[\r\n;]+/', $text ) as $line ) {
+			if ( preg_match( '/^\s*(\d+)\s*[:=]\s*([\d.,]+(?:\s*\/\s*[\d.,]+)*)\s*$/', $line, $m ) ) {
+				$lines[] = (int) $m[1] . ': ' . preg_replace( '/\s+/', '', $m[2] );
+			}
+		}
+		$lines = array_slice( $lines, 0, 30 );
+		return $lines ? implode( "\n", $lines ) : self::default_settings()['payout_tiers'];
 	}
 
 	/**
@@ -687,6 +707,7 @@ class TDWP_Final_Sheet {
 			$settings = array(
 				'last_longer_enabled' => $settings['last_longer_enabled'],
 				'hidden_columns'      => $settings['hidden_columns'],
+				'payout_tiers'        => $settings['payout_tiers'],
 			);
 		}
 		$out = array(
@@ -703,6 +724,7 @@ class TDWP_Final_Sheet {
 				'BASE_CHIPS'         => (int) $sheet['settings']['base_chips'],
 				'TOURNAMENT_COST'    => (int) $sheet['settings']['tournament_cost'],
 				'LL_COST'            => (int) $sheet['settings']['ll_cost'],
+				'PRIZE_POOL'         => (int) $sheet['settings']['prize_pool'],
 				'SEASON_TOURNAMENTS' => $this->season_tournament_count( $sheet['season_id'] ),
 				'PLAYER_COUNT'       => count( $players ),
 				'ATTENDING_COUNT'    => $attending,

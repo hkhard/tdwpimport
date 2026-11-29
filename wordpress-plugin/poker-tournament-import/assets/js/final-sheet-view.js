@@ -141,10 +141,43 @@
 			tbody.appendChild(tr);
 		});
 		table.appendChild(tbody);
+		appendPrizeFooters(tbody, payload, width - hidden.filter(function (h) { return h < width; }).length);
 		var wrap = el('div', { class: 'tdwp-fs-scroll' }, [table]);
 		container.appendChild(wrap);
 		if (!showAll && visibleData === 0) {
 			container.appendChild(el('p', { class: 'tdwp-fs-notice', text: t.nobody }));
+		}
+	}
+
+	var PLACES = ['1:a', '2:a', '3:e', '4:e', '5:e', '6:e', '7:e', '8:e', '9:e', '10:e'];
+
+	/** One auto footer block: title row + one row per paid place. */
+	function prizeBlock(tbody, cols, title, pool, entrants, tiers) {
+		var amounts = TDWPFinalSheet.splitPool(pool, entrants, tiers);
+		if (!amounts.length) { return; }
+		function row(label, value, cls) {
+			var tr = el('tr', { class: 'tdwp-fs-prize ' + (cls || '') });
+			tr.appendChild(el('td', { colspan: String(Math.max(1, cols - 1)), text: label }));
+			tr.appendChild(el('td', { class: 'tdwp-fs-num', text: format(value) }));
+			tbody.appendChild(tr);
+		}
+		row(title + ' (' + entrants + ')', pool, 'tdwp-fs-prize-title');
+		amounts.forEach(function (a, i) { row(PLACES[i] || (i + 1) + ':e', a); });
+	}
+
+	/** Prize pool and Last Longer payouts, added automatically when configured. */
+	function appendPrizeFooters(tbody, payload, cols) {
+		var s = payload.settings || {};
+		var n = payload.names || {};
+		var tiers = TDWPFinalSheet.parseTiers(s.payout_tiers);
+		var players = payload.players || [];
+		var attending = players.filter(function (p) { return p.attending; }).length;
+		var ll = players.filter(function (p) { return p.last_longer; }).length;
+		if (n.PRIZE_POOL > 0) {
+			prizeBlock(tbody, cols, t.prizePool || 'Prispott', n.PRIZE_POOL, attending, tiers);
+		}
+		if (s.last_longer_enabled && n.LL_COST > 0 && ll > 0) {
+			prizeBlock(tbody, cols, t.llPool || 'Last Longer', ll * n.LL_COST, ll, tiers);
 		}
 	}
 

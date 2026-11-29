@@ -111,6 +111,13 @@
 		ll.addEventListener('input', function () { s.ll_cost = parseInt(ll.value, 10) || 0; p.names.LL_COST = s.ll_cost; ll.setCustomValidity(s.ll_cost > 0 ? '' : 'Must be more than 0'); ll.reportValidity(); markDirty(); });
 
 		var event = el('select');
+
+		var prize = el('input', { type: 'number', min: '0', step: '100', value: String(s.prize_pool || 0) });
+		prize.addEventListener('input', function () { s.prize_pool = Math.max(0, parseInt(prize.value, 10) || 0); p.names.PRIZE_POOL = s.prize_pool; markDirty(); });
+
+		var tiers = el('textarea', { rows: '4', class: 'tdwp-fs-tiers' });
+		tiers.value = s.payout_tiers || E.DEFAULT_TIERS;
+		tiers.addEventListener('input', function () { s.payout_tiers = tiers.value; markDirty(); });
 		event.appendChild(option(0, p.rtec ? '- no event linked -' : '- RTEC not active -'));
 		data.events.forEach(function (x) { event.appendChild(option(x.id, x.title, x.id === s.rtec_event_id)); });
 		event.addEventListener('change', function () { s.rtec_event_id = parseInt(event.value, 10); markDirty(); });
@@ -138,6 +145,8 @@
 		box.appendChild(field('Base chip count', base, 'Use BASE_CHIPS in formulas'));
 		box.appendChild(field('Tournament cost (kr)', fee, '0 allowed. TOURNAMENT_COST in formulas'));
 		box.appendChild(field('Last Longer cost (kr)', ll, 'Must be over 0. LL_COST in formulas'));
+		box.appendChild(field('Total prize pool (kr)', prize, 'Over 0 adds a payout footer. PRIZE_POOL in formulas'));
+		box.appendChild(field('Payout split by entrants', tiers, 'One line per tier: "from players: % per place", e.g. 13: 40/27/20/13. Used for prize pool and Last Longer.'));
 		box.appendChild(field('Events Calendar event', event, 'Registrations mark players as attending'));
 		box.appendChild(field('Columns hidden from members', hidden));
 		box.appendChild(field('Status', status));
