@@ -1,0 +1,132 @@
+{
+ "header": [
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Plats",
+   "Spelare",
+   "Turneringar",
+   "Poäng",
+   "Startstack",
+   "Kommer",
+   "Delsumma marker",
+   "Justerad startstack",
+   "Last longer?",
+   "Cost",
+   "",
+   ""
+  ]
+ ],
+ "row": [
+  "@rank",
+  "@name",
+  "@tournaments",
+  "@points",
+  "=IF(@attending,ROUND(@points/SUMIF($F$3:$F$3,1,$D$3:$D$3)*ATTENDING_COUNT*BASE_CHIPS,-2),0)",
+  "@attending",
+  "=E3",
+  "=E3",
+  "@last_longer",
+  "=IF(@attending,TOURNAMENT_COST,0)+@last_longer*LL_COST",
+  "",
+  ""
+ ],
+ "footer": [
+  [
+   "Summa",
+   "",
+   "",
+   "=SUM(D3:D3)",
+   "=SUM(E3:E3)",
+   "=SUM(F3:F3)",
+   "=SUM(G3:G3)",
+   "=SUM(H3:H3)",
+   "=SUM(I3:I3)",
+   "=SUM(J3:J3)",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "Markerfaktor:",
+   "=CHIP_FACTOR",
+   "",
+   "",
+   "Målsumma marker:",
+   "=ATTENDING_COUNT*CHIP_FACTOR",
+   "Turneringsavgift:",
+   "=TOURNAMENT_COST",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "Bas startstack:",
+   "=BASE_CHIPS",
+   "",
+   "",
+   "",
+   "",
+   "Last Longer insats:",
+   "=LL_COST",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "Antal turneringar:",
+   "=SEASON_TOURNAMENTS",
+   "",
+   "",
+   "",
+   "",
+   "Insamlat totalt:",
+   "=J4",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "Extramarker/turnering:",
+   "=ROUND(CHIP_FACTOR/MAX(SEASON_TOURNAMENTS,1),-2)",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ]
+ ]
+}

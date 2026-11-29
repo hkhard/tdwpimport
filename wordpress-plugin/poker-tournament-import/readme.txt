@@ -3,7 +3,7 @@ Contributors: hanshard
 Tags: poker, tournament, import, results, bulk-import
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 3.9.8
+Stable tag: 3.12.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -77,6 +77,24 @@ Use the following shortcodes:
 6. **NEW: Interactive leaderboard with sorting**
 
 == Changelog ==
+
+= 3.12.0 - November 30, 2026 =
+* Final Chip Sheet: robust default template built on named values (CHIP_FACTOR, BASE_CHIPS, SEASON_TOURNAMENTS, ...) so moving footer cells no longer breaks formulas. New settings: chip factor and tournaments-in-season override.
+
+= 3.11.0 - November 29, 2026 =
+* Final Chip Sheet: Total prize pool field and editable payout split by number of entrants. Prize pool and Last Longer payouts are added automatically as footer rows.
+
+= 3.10.3 - November 29, 2026 =
+* Final Chip Sheet: player data tokens (@last_longer, @points, ...) can be used inside formulas, e.g. =@last_longer*LL_COST.
+
+= 3.10.2 - November 29, 2026 =
+* Final Chip Sheet: Tournament cost (0 allowed) and Last Longer cost (must be over 0) are settings fields (TOURNAMENT_COST, LL_COST); fixes #CYCLE! in the Cost column.
+
+= 3.10.1 - November 29, 2026 =
+* Final Chip Sheet: Last Longer entry cost, automatic prize pool from ticks, and payout table by number of entrants (<=12: 50/30/20, 13-15: 40/27/20/13, 16-20, 21+). Target stack scales with attendees. New "Reset to default template" button.
+
+= 3.10.0 - November 29, 2026 =
+* New: Final Chip Sheet (Poker Import > Final Chips). Admins edit an Excel-like chip distribution sheet (HyperFormula), members tick their own attendance via the [tdwp_final_sheet id="N"] shortcode, and Registrations for the Events Calendar sign-ups mark players as attending automatically.
 
 = 3.9.8 - July 2, 2026 =
 * No more manual cache/permalink steps after data changes: every stats-changing action (import, live tournament finish, Refresh Statistics, bulk save/delete, points adjustments, formula re-verify) now automatically purges the LiteSpeed page cache, the plugin object cache, and its stat transients. After an import, rewrite rules are flushed automatically so new tournament permalinks resolve without re-saving Permalinks.

@@ -3,7 +3,7 @@
  * Plugin Name: Poker Tournament Import
  * Plugin URI: https://nikielhard.se/tdwpimport
  * Description: Import and display poker tournament results from Tournament Director (.tdt) files. Now with Tournament Manager for creating tournaments without TD software!
- * Version: 3.9.8
+ * Version: 3.12.0
  * Author: Hans Kästel Hård
  * Author URI: https://nikielhard.se
  * License: GPL v2 or later
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('POKER_TOURNAMENT_IMPORT_VERSION', '3.9.8');
+define('POKER_TOURNAMENT_IMPORT_VERSION', '3.12.0');
 define('POKER_TOURNAMENT_IMPORT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('POKER_TOURNAMENT_IMPORT_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -630,6 +630,10 @@ class Poker_Tournament_Import {
         require_once POKER_TOURNAMENT_IMPORT_PLUGIN_DIR . 'includes/class-series-standings.php';
         require_once POKER_TOURNAMENT_IMPORT_PLUGIN_DIR . 'includes/class-statistics-engine.php';
 
+        // Final Chip Sheet (admin formulas, member attendance, RTEC sync).
+        require_once POKER_TOURNAMENT_IMPORT_PLUGIN_DIR . 'includes/class-final-sheet.php';
+        TDWP_Final_Sheet::get_instance();
+
         // Active Formula Manager - handles formula selection for tournaments and seasons
         new Poker_Active_Formula_Manager();
 
@@ -1014,6 +1018,7 @@ class Poker_Tournament_Import {
      * Plugin deactivation
      */
     public function deactivate() {
+        wp_clear_scheduled_hook('tdwp_final_sheet_rtec_sync');
         // Flush rewrite rules
         flush_rewrite_rules();
     }
