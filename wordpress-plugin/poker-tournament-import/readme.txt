@@ -3,7 +3,7 @@ Contributors: hanshard
 Tags: poker, tournament, import, results, bulk-import
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 3.10.2
+Stable tag: 3.10.3
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -77,6 +77,9 @@ Use the following shortcodes:
 6. **NEW: Interactive leaderboard with sorting**
 
 == Changelog ==
+
+= 3.10.3 - November 29, 2026 =
+* Final Chip Sheet: player data tokens (@last_longer, @points, ...) can be used inside formulas, e.g. =@last_longer*LL_COST.
 
 = 3.10.2 - November 29, 2026 =
 * Final Chip Sheet: Tournament cost (0 allowed) and Last Longer cost (must be over 0) are settings fields (TOURNAMENT_COST, LL_COST); fixes #CYCLE! in the Cost column.

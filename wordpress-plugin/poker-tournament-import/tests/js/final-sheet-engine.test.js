@@ -65,3 +65,12 @@ test('named expressions such as BASE_CHIPS are available', () => {
 	const v = E.compute([['=BASE_CHIPS*2']], { BASE_CHIPS: 5000 }, HF);
 	assert.strictEqual(v[0][0], 10000);
 });
+
+test('@tokens work inside formulas, with or without a leading =', () => {
+	const tpl = { header: [], row: ['@name', '@last_longer*LL_COST', '=@points/2+IF(@attending,1,0)', '=@name&"!"'], footer: [['=SUM(B1:B1)']] };
+	const g = E.expand(tpl, [{ name: 'A"x', points: 10, attending: 1, last_longer: 1 }, { name: 'B', points: 4, attending: 0, last_longer: 0 }]).grid;
+	const v = E.compute(g, { LL_COST: 200 }, HF);
+	assert.deepStrictEqual(v[0].slice(1), [200, 6, 'A\'x!']);
+	assert.deepStrictEqual(v[1].slice(1), [0, 2, 'B!']);
+	assert.strictEqual(v[2][0], 200);
+});

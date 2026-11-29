@@ -208,7 +208,7 @@ class TDWP_Final_Sheet {
 		$row = array_map( $cell, array_slice( array_values( $tpl['row'] ), 0, $max_cols ) );
 		$bad = array();
 		foreach ( $row as $v ) {
-			if ( '' !== $v && '@' === $v[0] && ! in_array( strtolower( trim( substr( $v, 1 ) ) ), array( 'rank', 'name', 'tournaments', 'points', 'attending', 'last_longer' ), true ) ) {
+			if ( preg_match( '/^@\s*([a-z_]+)\s*$/i', $v, $m ) && ! in_array( strtolower( $m[1] ), array( 'rank', 'name', 'tournaments', 'points', 'attending', 'last_longer' ), true ) ) {
 				$bad[] = $v;
 			}
 		}

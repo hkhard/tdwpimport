@@ -89,6 +89,27 @@
 		return BINDINGS.indexOf(key) >= 0 ? key : null;
 	}
 
+	/** Value of a binding for one player, as a formula literal. */
+	function bindingLiteral(player, key) {
+		var v = player ? player[key] : null;
+		if (key === 'attending' || key === 'last_longer') { return v ? '1' : '0'; }
+		if (v === null || v === undefined || v === '') { return key === 'name' ? '""' : '0'; }
+		if (typeof v === 'number') { return String(v); }
+		return '"' + String(v).replace(/"/g, "'") + '"'; // HyperFormula has no "" escape
+	}
+
+	/** Replace @tokens inside a formula (outside string literals). */
+	function substituteBindings(formula, player) {
+		var parts = formula.split('"');
+		for (var p = 0; p < parts.length; p += 2) {
+			parts[p] = parts[p].replace(/@([A-Za-z_]+)/g, function (m, key) {
+				key = key.toLowerCase();
+				return BINDINGS.indexOf(key) >= 0 ? bindingLiteral(player, key) : m;
+			});
+		}
+		return parts.join('"');
+	}
+
 	/**
 	 * Expand a template into a full grid.
 	 *
@@ -125,6 +146,8 @@
 			for (c = 0; c < row.length; c++) {
 				var raw = row[c];
 				var bind = bindingOf(raw);
+				// "@last_longer*LL_COST" (no leading =) is treated as a formula.
+				if (!bind && typeof raw === 'string' && raw.charAt(0) === '@') { raw = '=' + raw; }
 				if (bind) {
 					if (!player) {
 						out.push(bind === 'attending' || bind === 'last_longer' ? 0 : null);
@@ -135,11 +158,11 @@
 					}
 				} else if (isFormula(raw)) {
 					(function (offset) {
-						out.push(rewriteRefs(raw, function (r, abs, isEnd) {
+						out.push(substituteBindings(rewriteRefs(raw, function (r, abs, isEnd) {
 							if (abs) { return mapOuter(r, abs, isEnd); }
 							// Relative: Excel fill-down semantics.
 							return (r === H ? H : mapOuter(r, abs, isEnd)) + offset;
-						}));
+						}), player));
 					}(i));
 				} else {
 					out.push(raw === undefined ? null : raw);
