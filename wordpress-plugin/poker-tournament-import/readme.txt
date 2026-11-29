@@ -3,7 +3,7 @@ Contributors: hanshard
 Tags: poker, tournament, import, results, bulk-import
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 3.9.8
+Stable tag: 3.10.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -77,6 +77,9 @@ Use the following shortcodes:
 6. **NEW: Interactive leaderboard with sorting**
 
 == Changelog ==
+
+= 3.10.0 - November 29, 2026 =
+* New: Final Chip Sheet (Poker Import > Final Chips). Admins edit an Excel-like chip distribution sheet (HyperFormula), members tick their own attendance via the [tdwp_final_sheet id="N"] shortcode, and Registrations for the Events Calendar sign-ups mark players as attending automatically.
 
 = 3.9.8 - July 2, 2026 =
 * No more manual cache/permalink steps after data changes: every stats-changing action (import, live tournament finish, Refresh Statistics, bulk save/delete, points adjustments, formula re-verify) now automatically purges the LiteSpeed page cache, the plugin object cache, and its stat transients. After an import, rewrite rules are flushed automatically so new tournament permalinks resolve without re-saving Permalinks.
