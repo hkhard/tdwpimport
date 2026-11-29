@@ -104,6 +104,12 @@
 		var base = el('input', { type: 'number', min: '0', step: '100', value: String(s.base_chips) });
 		base.addEventListener('input', function () { s.base_chips = parseInt(base.value, 10) || 0; p.names.BASE_CHIPS = s.base_chips; markDirty(); });
 
+		var fee = el('input', { type: 'number', min: '0', step: '10', value: String(s.tournament_cost || 0) });
+		fee.addEventListener('input', function () { s.tournament_cost = Math.max(0, parseInt(fee.value, 10) || 0); p.names.TOURNAMENT_COST = s.tournament_cost; markDirty(); });
+
+		var ll = el('input', { type: 'number', min: '1', step: '10', value: String(s.ll_cost || 200) });
+		ll.addEventListener('input', function () { s.ll_cost = parseInt(ll.value, 10) || 0; p.names.LL_COST = s.ll_cost; ll.setCustomValidity(s.ll_cost > 0 ? '' : 'Must be more than 0'); ll.reportValidity(); markDirty(); });
+
 		var event = el('select');
 		event.appendChild(option(0, p.rtec ? '- no event linked -' : '- RTEC not active -'));
 		data.events.forEach(function (x) { event.appendChild(option(x.id, x.title, x.id === s.rtec_event_id)); });
@@ -130,6 +136,8 @@
 		box.appendChild(field('Title', title));
 		box.appendChild(field('Season (shown as heading)', season));
 		box.appendChild(field('Base chip count', base, 'Use BASE_CHIPS in formulas'));
+		box.appendChild(field('Tournament cost (kr)', fee, '0 allowed. TOURNAMENT_COST in formulas'));
+		box.appendChild(field('Last Longer cost (kr)', ll, 'Must be over 0. LL_COST in formulas'));
 		box.appendChild(field('Events Calendar event', event, 'Registrations mark players as attending'));
 		box.appendChild(field('Columns hidden from members', hidden));
 		box.appendChild(field('Status', status));
@@ -149,7 +157,7 @@
 		var bindSel = el('select', { class: 'tdwp-fs-bind' });
 		bindSel.appendChild(option('', 'Insert…'));
 		E.BINDINGS.forEach(function (b) { bindSel.appendChild(option('@' + b, '@' + b + ' (player data)')); });
-		['BASE_CHIPS', 'SEASON_TOURNAMENTS', 'PLAYER_COUNT', 'ATTENDING_COUNT'].forEach(function (n) { bindSel.appendChild(option(n, n + ' (value)')); });
+		['BASE_CHIPS', 'TOURNAMENT_COST', 'LL_COST', 'SEASON_TOURNAMENTS', 'PLAYER_COUNT', 'ATTENDING_COUNT'].forEach(function (n) { bindSel.appendChild(option(n, n + ' (value)')); });
 		bindSel.addEventListener('change', function () {
 			if (!state.sel || !bindSel.value) { return; }
 			var v = bindSel.value.charAt(0) === '@' ? bindSel.value : (bar.value.charAt(0) === '=' ? bar.value + bindSel.value : '=' + bindSel.value);
@@ -369,6 +377,7 @@
 
 	function saveSheet() {
 		var p = state.payload;
+		if (!(p.settings.ll_cost > 0)) { window.alert('Last Longer cost must be more than 0.'); return; }
 		V.api('/' + state.sheetId, {
 			method: 'POST',
 			body: { version: p.version, title: p.title, season_id: p.season_id, status: p.status, settings: p.settings, template: state.template }

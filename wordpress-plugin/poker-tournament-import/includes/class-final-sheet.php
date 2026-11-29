@@ -138,6 +138,8 @@ class TDWP_Final_Sheet {
 	public static function default_settings() {
 		return array(
 			'base_chips'          => 5000,
+			'tournament_cost'     => 0,
+			'll_cost'             => 200,
 			'guest_view'          => false,
 			'last_longer_enabled' => false,
 			'hidden_columns'      => array(),
@@ -158,6 +160,8 @@ class TDWP_Final_Sheet {
 		$input = is_array( $input ) ? $input : array();
 		$out   = self::default_settings();
 		$out['base_chips']          = isset( $input['base_chips'] ) ? max( 0, (int) $input['base_chips'] ) : $out['base_chips'];
+		$out['tournament_cost']     = isset( $input['tournament_cost'] ) ? max( 0, (int) $input['tournament_cost'] ) : $out['tournament_cost'];
+		$out['ll_cost']             = isset( $input['ll_cost'] ) ? (int) $input['ll_cost'] : $out['ll_cost'];
 		$out['guest_view']          = ! empty( $input['guest_view'] );
 		$out['last_longer_enabled'] = ! empty( $input['last_longer_enabled'] );
 		$out['rtec_event_id']       = isset( $input['rtec_event_id'] ) ? absint( $input['rtec_event_id'] ) : 0;
@@ -697,6 +701,8 @@ class TDWP_Final_Sheet {
 			'players'      => $players,
 			'names'        => array(
 				'BASE_CHIPS'         => (int) $sheet['settings']['base_chips'],
+				'TOURNAMENT_COST'    => (int) $sheet['settings']['tournament_cost'],
+				'LL_COST'            => (int) $sheet['settings']['ll_cost'],
 				'SEASON_TOURNAMENTS' => $this->season_tournament_count( $sheet['season_id'] ),
 				'PLAYER_COUNT'       => count( $players ),
 				'ATTENDING_COUNT'    => $attending,
@@ -739,13 +745,17 @@ class TDWP_Final_Sheet {
 		if ( isset( $template['error'] ) ) {
 			return new WP_Error( 'invalid_template', $template['error'], array( 'status' => 400 ) );
 		}
+		$settings = self::sanitize_settings( $req->get_param( 'settings' ) );
+		if ( $settings['ll_cost'] <= 0 ) {
+			return new WP_Error( 'invalid_ll_cost', __( 'Last Longer cost must be more than 0.', 'poker-tournament-import' ), array( 'status' => 400 ) );
+		}
 		$status = in_array( $req->get_param( 'status' ), array( 'open', 'locked' ), true ) ? $req->get_param( 'status' ) : $sheet['status'];
 		$wpdb->update(
 			self::table( 'sheets' ),
 			array(
 				'title'      => sanitize_text_field( (string) $req->get_param( 'title' ) ),
 				'season_id'  => absint( $req->get_param( 'season_id' ) ),
-				'settings'   => wp_json_encode( self::sanitize_settings( $req->get_param( 'settings' ) ) ),
+				'settings'   => wp_json_encode( $settings ),
 				'template'   => wp_json_encode( $template ),
 				'status'     => $status,
 				'version'    => $sheet['version'] + 1,

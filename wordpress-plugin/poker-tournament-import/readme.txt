@@ -3,7 +3,7 @@ Contributors: hanshard
 Tags: poker, tournament, import, results, bulk-import
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 3.10.1
+Stable tag: 3.10.2
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -77,6 +77,9 @@ Use the following shortcodes:
 6. **NEW: Interactive leaderboard with sorting**
 
 == Changelog ==
+
+= 3.10.2 - November 29, 2026 =
+* Final Chip Sheet: Tournament cost (0 allowed) and Last Longer cost (must be over 0) are settings fields (TOURNAMENT_COST, LL_COST); fixes #CYCLE! in the Cost column.
 
 = 3.10.1 - November 29, 2026 =
 * Final Chip Sheet: Last Longer entry cost, automatic prize pool from ticks, and payout table by number of entrants (<=12: 50/30/20, 13-15: 40/27/20/13, 16-20, 21+). Target stack scales with attendees. New "Reset to default template" button.

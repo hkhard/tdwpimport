@@ -39,7 +39,7 @@
   "=IF(F3,E3+$E$4,0)",
   "=IF(F3,ROUND(G3*($H$4/$G$4),-2),0)",
   "@last_longer",
-  "=IF(I3,$J$10,0)",
+  "=IF(F3,$J$4,0)+IF(I3,$J$10,0)",
   "",
   ""
  ],
@@ -53,8 +53,8 @@
    "=SUM(F3:F3)",
    "=SUM(G3:G3)",
    "=F4*$E$8",
-   "",
-   "",
+   "Turneringsavgift:",
+   "=TOURNAMENT_COST",
    "",
    ""
   ],
@@ -138,7 +138,7 @@
    "",
    "",
    "Last Longer insats:",
-   "200",
+   "=LL_COST",
    "",
    ""
   ],

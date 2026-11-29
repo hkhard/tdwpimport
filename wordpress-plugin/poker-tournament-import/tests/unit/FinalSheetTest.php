@@ -116,5 +116,10 @@ class FinalSheetTest extends TestCase {
 		$this->assertTrue( $s['guest_view'] );
 		$this->assertSame( array( 7, 0 ), $s['hidden_columns'] );
 		$this->assertSame( 12, $s['rtec_event_id'] );
+		$this->assertSame( 0, $s['tournament_cost'] );
+		$this->assertSame( 200, $s['ll_cost'], 'Defaults to a positive LL cost' );
+		$s = TDWP_Final_Sheet::sanitize_settings( array( 'tournament_cost' => '-1', 'll_cost' => '0' ) );
+		$this->assertSame( 0, $s['tournament_cost'] );
+		$this->assertSame( 0, $s['ll_cost'], 'Kept as-is so save can reject it' );
 	}
 }
