@@ -8,25 +8,62 @@
 	var cfg = window.tdwpFinalSheet || { restUrl: '', nonce: '', i18n: {} };
 	var t = cfg.i18n || {};
 
-	function api(path, opts) {
-		opts = opts || {};
-		var headers = { 'X-WP-Nonce': cfg.nonce };
+	/** URL for a path, either pretty (/wp-json/...) or plain (?rest_route=...). */
+	function apiUrl(path, plain) {
+		if (plain && cfg.restRouteUrl) {
+			return cfg.restRouteUrl.replace('__PATH__', encodeURIComponent(path).replace(/%2F/g, '/'));
+		}
+		return cfg.restUrl + path;
+	}
+
+	/** Short readable description of a non-JSON (usually HTML) response. */
+	function describeHtml(res, text) {
+		var m = /<title[^>]*>([^<]*)<\/title>/i.exec(text || '');
+		var title = m ? m[1].trim() : '';
+		return 'Server returned HTTP ' + res.status + ' (' + (title || 'an HTML page instead of data') +
+			'). Check that the REST API is reachable (Settings > Permalinks > Save) and the PHP error log.';
+	}
+
+	function request(path, opts, plain) {
+		var headers = { 'X-WP-Nonce': cfg.nonce, Accept: 'application/json' };
 		if (opts.body) { headers['Content-Type'] = 'application/json'; }
-		return fetch(cfg.restUrl + path, {
+		return fetch(apiUrl(path, plain), {
 			method: opts.method || 'GET',
 			credentials: 'same-origin',
 			headers: headers,
 			body: opts.body ? JSON.stringify(opts.body) : undefined
 		}).then(function (res) {
-			return res.json().then(function (data) {
-				if (!res.ok) {
-					var err = new Error((data && data.message) || res.statusText);
+			return res.text().then(function (text) {
+				var data;
+				try {
+					data = JSON.parse(text);
+				} catch (e) {
+					var err = new Error(describeHtml(res, text));
 					err.status = res.status;
-					err.code = data && data.code;
+					err.code = 'invalid_json';
 					throw err;
+				}
+				if (!res.ok) {
+					var err2 = new Error((data && data.message) || res.statusText);
+					err2.status = res.status;
+					err2.code = data && data.code;
+					throw err2;
 				}
 				return data;
 			});
+		});
+	}
+
+	function api(path, opts) {
+		opts = opts || {};
+		return request(path, opts, false).catch(function (e) {
+			// Pretty /wp-json/ URLs break when rewrite rules are flushed or a
+			// plugin intercepts them; retry with the plain ?rest_route= form.
+			// Only retry when the request can't have run (404) or is a safe GET.
+			if (e.code === 'invalid_json' && cfg.restRouteUrl && (e.status === 404 || !opts.method || opts.method === 'GET')) {
+				return request(path, opts, true);
+			}
+			throw e;
 		});
 	}
 

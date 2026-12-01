@@ -756,7 +756,14 @@ class TDWP_Final_Sheet {
 		if ( ! is_user_logged_in() && empty( $sheet['settings']['guest_view'] ) ) {
 			return new WP_Error( 'login_required', __( 'Please log in to view this sheet.', 'poker-tournament-import' ), array( 'status' => 401 ) );
 		}
-		return rest_ensure_response( $this->payload( $sheet ) );
+		try {
+			return rest_ensure_response( $this->payload( $sheet ) );
+		} catch ( \Throwable $e ) {
+			// Return JSON instead of WordPress' HTML "critical error" page.
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( 'TDWP Final Sheet ' . POKER_TOURNAMENT_IMPORT_VERSION . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() );
+			return new WP_Error( 'final_sheet_error', $e->getMessage(), array( 'status' => 500 ) );
+		}
 	}
 
 	public function rest_save( WP_REST_Request $req ) {
@@ -865,6 +872,8 @@ class TDWP_Final_Sheet {
 			'tdwpFinalSheet',
 			array(
 				'restUrl' => esc_url_raw( rest_url( self::REST_NS . '/final-sheets' ) ),
+				// Plain-permalink fallback used when /wp-json/ returns HTML.
+				'restRouteUrl' => esc_url_raw( add_query_arg( 'rest_route', '/' . self::REST_NS . '/final-sheets__PATH__', home_url( '/index.php' ) ) ),
 				'nonce'   => wp_create_nonce( 'wp_rest' ),
 				'i18n'    => array(
 					'attending'   => __( 'Attending', 'poker-tournament-import' ),
