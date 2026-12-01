@@ -14,6 +14,16 @@ if (!defined('ABSPATH')) {
 class Poker_Series_Standings_Calculator {
 
     /**
+     * Per-request memo of per-tournament lookups. Without these, a season
+     * standings run did players x tournaments queries and could exceed the
+     * PHP time limit once the season grew (HTML 500 in REST callers).
+     */
+    private $memo_max_position = array();
+    private $memo_post_id = array();
+    private $memo_adjustments = array();
+    private $memo_paid_warned = array();
+
+    /**
      * Calculate series standings with tie-breakers
      */
     public function calculate_series_standings($series_id, $formula_key = null) {
@@ -261,8 +271,12 @@ class Poker_Series_Standings_Calculator {
         // aggregation time, so an override is honored even after a re-import.
         $adjustment_map = array();
         if (class_exists('Poker_Points_Adjustment_Manager')) {
-            $adjustment_manager = new Poker_Points_Adjustment_Manager();
-            $adjustment_map = $adjustment_manager->get_adjustment_map($tournament_uuids);
+            $adjustment_key = md5(implode(',', $tournament_uuids));
+            if (!isset($this->memo_adjustments[$adjustment_key])) {
+                $adjustment_manager = new Poker_Points_Adjustment_Manager();
+                $this->memo_adjustments[$adjustment_key] = $adjustment_manager->get_adjustment_map($tournament_uuids);
+            }
+            $adjustment_map = $this->memo_adjustments[$adjustment_key];
         }
 
         // Calculate cumulative statistics
@@ -280,16 +294,16 @@ class Poker_Series_Standings_Calculator {
 
         // Pre-calculate max finish position for each tournament (for last place detection)
         $max_positions = array();
-        foreach ($tournaments as $tournament) {
-            $uuid = get_post_meta($tournament->ID, 'tournament_uuid', true);
-            if ($uuid) {
+        foreach ($tournament_uuids as $uuid) {
+            if (!isset($this->memo_max_position[$uuid])) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table query
                 $max_pos = $wpdb->get_var($wpdb->prepare(
                     "SELECT MAX(finish_position) FROM $table_name WHERE tournament_id = %s",
                     $uuid
                 ));
-                $max_positions[$uuid] = $max_pos ? intval($max_pos) : 0;
+                $this->memo_max_position[$uuid] = $max_pos ? intval($max_pos) : 0;
             }
+            $max_positions[$uuid] = $this->memo_max_position[$uuid];
         }
 
         // Collect tournament results for later formula processing
@@ -318,7 +332,8 @@ class Poker_Series_Standings_Calculator {
             $paid_positions = get_post_meta($tournament_post_id, 'paid_positions', true);
 
             // US4: Log warning if paid_positions is missing for a tournament
-            if (!$paid_positions) {
+            if (!$paid_positions && !isset($this->memo_paid_warned[$tournament_post_id])) {
+                $this->memo_paid_warned[$tournament_post_id] = true;
                 error_log("US4 Warning: paid_positions not set for tournament post ID $tournament_post_id (UUID: {$result->tournament_id}) - bubble calculation may be inaccurate");
             }
 
@@ -1145,6 +1160,9 @@ class Poker_Series_Standings_Calculator {
      * @return int Tournament post ID, or 0 if not found
      */
     private function get_tournament_post_id($tournament_uuid) {
+        if (isset($this->memo_post_id[$tournament_uuid])) {
+            return $this->memo_post_id[$tournament_uuid];
+        }
         $posts = get_posts(array(
             'post_type' => 'tournament',
             'meta_query' => array(
@@ -1158,6 +1176,7 @@ class Poker_Series_Standings_Calculator {
             'fields' => 'ids'
         ));
 
-        return !empty($posts) ? $posts[0] : 0;
+        $this->memo_post_id[$tournament_uuid] = !empty($posts) ? $posts[0] : 0;
+        return $this->memo_post_id[$tournament_uuid];
     }
 }

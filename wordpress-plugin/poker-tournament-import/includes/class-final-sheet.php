@@ -425,6 +425,11 @@ class TDWP_Final_Sheet {
 		$standings = array();
 		if ( $sheet['season_id'] > 0 && class_exists( 'Poker_Series_Standings_Calculator' ) ) {
 			$calc      = new Poker_Series_Standings_Calculator();
+			// An uncached season run can be slow on big seasons; don't let the
+			// PHP time limit kill the REST request before the result is cached.
+			if ( function_exists( 'set_time_limit' ) ) {
+				@set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			}
 			$standings = (array) $calc->calculate_season_standings( $sheet['season_id'] );
 		}
 		$t = self::table( 'attendance' );

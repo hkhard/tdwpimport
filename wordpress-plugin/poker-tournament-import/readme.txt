@@ -3,7 +3,7 @@ Contributors: hanshard
 Tags: poker, tournament, import, results, bulk-import
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 3.12.1
+Stable tag: 3.12.2
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -77,6 +77,9 @@ Use the following shortcodes:
 6. **NEW: Interactive leaderboard with sorting**
 
 == Changelog ==
+
+= 3.12.2 - December 1, 2026 =
+* Fix: Final Chip Sheet returned a 500 "critical error" after ~15s when season standings were not cached. Season standings no longer run one query per player per tournament (max finish, post lookup, adjustments are memoized), and the final sheet raises the PHP time limit while computing them.
 
 = 3.12.1 - December 1, 2026 =
 * Fix: Final Chip Sheet failed with "Unexpected token '<' ... is not valid JSON" when the server answered with an HTML page. It now retries via ?rest_route= when /wp-json/ is unreachable, shows the real HTTP status, and returns JSON (logged) on PHP errors.
